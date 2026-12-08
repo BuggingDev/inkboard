@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<component type="desktop-application">
+  <id>inkboard</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>InkBoard</name>
+  <summary>Study PDFs and notebooks with a pen tablet</summary>
+  <description>
+    <p>
+      InkBoard is a note-taking and annotation app for pen tablets. It writes
+      notes into PDF files as standard annotations, so they show up in other
+      PDF readers as well.
+    </p>
+    <ul>
+      <li>Pressure-sensitive ink with an adjustable curve and stabilizer</li>
+      <li>Highlighter that stays behind the text, shapes, smart ink, text boxes</li>
+      <li>Configurable stylus buttons, radial quick menu, palm rejection</li>
+      <li>16 paper templates (ruled, grid, dotted, Cornell, millimetre, engineering, isometric, hexagon, Gregg, Pitman, music, calligraphy …); night reading</li>
+      <li>OCR for scanned PDFs (Tesseract) with a searchable text layer</li>
+      <li>Live peer-to-peer collaboration, end-to-end encrypted, no server or account</li>
+      <li>Endless dark whiteboard with an Excalidraw-like layout</li>
+      <li>Tabs for several documents</li>
+      <li>Find text, bookmarks, page rotation, flattened copies</li>
+      <li>Length and area measuring with drawing scale calibration</li>
+      <li>Pictures, signatures and a stamp library</li>
+      <li>English and Turkish interface</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">inkboard.desktop</launchable>
+  <provides>
+    <binary>inkboard</binary>
+  </provides>
+  <categories>
+    <category>Office</category>
+    <category>Education</category>
+  </categories>
+  <recommends>
+    <control>tablet</control>
+    <control>pointing</control>
+  </recommends>
+  <releases>
+    <release version="1.1.0" date="2026-12-09"/>
+    <release version="1.0.0" date="2026-12-08"/>
+  </releases>
+  <url type="homepage">https://github.com/BuggingDev/inkboard</url>
+  <content_rating type="oars-1.1"/>
+</component>

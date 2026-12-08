@@ -1,0 +1,4 @@
+/target/
+# Local Turkish copies (the published docs are English)
+README.tr.md
+docs/*.tr.md

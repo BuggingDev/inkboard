@@ -1,0 +1,31 @@
+InkBoard
+Copyright (C) 2026 BuggingDev and InkBoard contributors
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version. This program is distributed in the hope that it will be
+useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See LICENSE for the
+full text of the GNU General Public License version 3.
+
+This product includes third-party material:
+
+* MingCute Icons (https://www.mingcute.com), version 2.9.72
+  Licensed under the Apache License, Version 2.0.
+  A subset of the icon font is bundled as assets/fonts/mingcute-subset.ttf,
+  and the application icon is drawn from one of its glyphs; both keep the
+  Apache License 2.0, which is compatible with the GPL version 3.
+
+* Fonts bundled through egui (crate epaint_default_fonts):
+  - Ubuntu Light - Ubuntu Font Licence 1.0. Its glyph outlines are also
+    written as vector paths into PDF and PNG files when text boxes are saved.
+  - Hack - MIT License (Copyright 2018 Source Foundry Authors); parts
+    derived from DejaVu (public domain) and Bitstream Vera.
+  - Noto Emoji - SIL Open Font License 1.1.
+  - emoji-icon-font - MIT License (Copyright (c) 2014 John Slegers).
+
+* Rust crates linked into the binary (egui/eframe, winit, hayro, lopdf,
+  tiny-skia, ttf-parser, serde, rfd, x11rb, windows-sys and their
+  dependencies) under their own licenses, mostly MIT and/or Apache-2.0.
+  See Cargo.lock for the exact list and versions.

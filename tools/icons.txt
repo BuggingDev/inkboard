@@ -1,0 +1,137 @@
+# InkBoard icon list.
+# Format: CONST_NAME = mingcute_base_name
+# The generator emits CONST_NAME for "<base>_line" and CONST_NAME_FILL for
+# "<base>_fill" when the filled variant exists in the MingCute font.
+
+# Tools
+SELECT = cursor_2
+LASSO = scan
+PEN = pen
+HIGHLIGHTER = mark_pen
+ERASER = eraser
+HAND = hand
+TEXT = text_2
+SHAPES = polygon
+LINE = line
+ARROW = arrow_right_up
+RECT = square
+ELLIPSE = round
+DIAMOND = diamond_square
+MEASURE = ruler
+SMART = magic_2
+
+# Edit
+UNDO = back_2
+REDO = forward_2
+COPY = copy
+CUT = scissors
+PASTE = paste
+DELETE = delete_2
+MOVE = move
+EDIT = edit
+FONT_SIZE = font_size
+
+# File
+OPEN = folder_open
+FOLDER = folder
+SAVE = save_2
+SAVE_AS = save
+EXPORT = file_export
+IMPORT = file_import
+NEW_FILE = file_new
+NOTEBOOK = notebook
+BOARD = board
+CLOSE_SMALL = close_small
+PDF = pdf
+FILE = file
+DOCUMENT = document_2
+EDIT_DOC = edit_4
+
+# View
+ZOOM_IN = zoom_in
+ZOOM_OUT = zoom_out
+FIT_WIDTH = aspect_ratio
+FIT_PAGE = fullscreen_2
+FULLSCREEN = fullscreen
+FULLSCREEN_EXIT = fullscreen_exit
+SIDEBAR_OPEN = layout_leftbar_open
+SIDEBAR_CLOSE = layout_leftbar_close
+INSPECTOR_OPEN = layout_rightbar_open
+INSPECTOR_CLOSE = layout_rightbar_close
+MOON = moon
+SUN = sun
+EYE = eye
+LAYERS = layers
+BRING_FRONT = arrow_to_up
+SEND_BACK = arrow_to_down
+MINUS = subtract
+GRID = grid
+SEARCH = search
+
+# Navigation / generic
+MENU = menu
+MORE = more_1
+MORE_VERTICAL = more_2
+ADD = add
+CLOSE = close
+CHECK = check
+CHECK_CIRCLE = check_circle
+CLOSE_CIRCLE = close_circle
+LEFT = left
+RIGHT = right
+UP = up
+DOWN = down
+REFRESH = refresh_1
+LINK = link
+
+# Paper templates
+PAGE_LINED = align_justify
+PAGE_GRID = table
+PAGE_DOTS = dot_grid
+PAGE_CORNELL = layout_9
+
+# Style
+PALETTE = palette
+COLOR_PICKER = color_picker
+DROP = drop
+
+# Settings / info
+SETTINGS = settings_3
+KEYBOARD = keyboard
+LANGUAGE = translate
+INFO = information
+QUESTION = question
+WARNING = warning
+ALERT = alert
+TABLET = pad
+WAVE = wave
+TIME = time
+HISTORY = history
+LOCK = lock
+UNLOCK = unlock
+MAGNET = magnet
+MOUSE = mouse
+PIN = pin
+BOOKMARK = bookmark
+BOOK = book
+SPARKLES = sparkles
+TARGET = target
+WHITEBOARD = whiteboard
+SCALE = scale
+
+# Measuring, pages, stamps
+AREA = pentagon
+ROTATE_CW = clockwise
+ROTATE_CCW = anticlockwise
+SIGNATURE = signature
+STAMP = seal
+PICTURE = pic
+
+# Paper, cloud, OCR
+MUSIC = music_2
+HEXAGON = hexagons
+GOOGLE = google
+CLOUD = cloud
+CLOUD_UPLOAD = upload_2
+OCR = scan_2
+COLLAB = group

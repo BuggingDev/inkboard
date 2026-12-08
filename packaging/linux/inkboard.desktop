@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=InkBoard
+GenericName=PDF Notebook
+Comment=Study PDFs and notebooks with a pen tablet
+Exec=inkboard %f
+Icon=inkboard
+Terminal=false
+Categories=Office;Education;Graphics;Viewer;
+MimeType=application/pdf;
+Keywords=pdf;ink;pen;tablet;stylus;notes;annotate;highlighter;xp-pen;
+StartupNotify=true
+StartupWMClass=inkboard
