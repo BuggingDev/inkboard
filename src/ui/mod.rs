@@ -572,6 +572,29 @@ mod tests {
         set_thread_lang(None);
     }
 
+    /// The start screen with recent files: an existing PDF and a missing one
+    /// both render (the rows are drawn with the painter, not widgets).
+    #[test]
+    fn welcome_renders_recent_files() {
+        let ctx = egui::Context::default();
+        let mut state = AppState::new(&ctx, Settings::default());
+        let dir = std::env::temp_dir().join(format!("inkboard-welcome-render-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let existing = dir.join("vize notları.pdf");
+        std::fs::write(&existing, b"%PDF-").unwrap();
+        state.settings.push_recent(&existing);
+        state.settings.push_recent(&dir.join("silinmiş.pdf"));
+        assert!(state.doc.is_none());
+        let mut t = 1.0;
+        for _ in 0..3 {
+            t += 0.1;
+            frame(&ctx, &mut state, t);
+        }
+        assert_eq!(state.settings.recent_files.len(), 2, "rendering must not drop entries");
+        let _ = std::fs::remove_file(&existing);
+        let _ = std::fs::remove_dir(&dir);
+    }
+
     /// The smart ink try-out pad in the settings recognizes a circle drawn
     /// with the mouse, holding still at the end or on release.
     #[test]

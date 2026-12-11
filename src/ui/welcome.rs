@@ -4,20 +4,21 @@
 //! Centered column, at most 720 px wide:
 //! * app icon + "InkBoard" + tagline;
 //! * big buttons: "PDF aç" (Ctrl+O) and "Yeni defter";
+//! * unsaved work found by crash recovery (`autosave::list`): restore or
+//!   delete each snapshot;
+//! * "Son dosyalar": recent-file rows (name + folder + modified time;
+//!   missing files greyed out with a remove button), the whole row opens;
 //! * template cards (Boş, Çizgili, Kareli, Noktalı, Cornell - each a small
 //!   paper preview drawn with `paper::paint_egui`) that start a notebook
 //!   directly, with page size / orientation selectors;
-//! * unsaved work found by crash recovery (`autosave::list`): restore or
-//!   delete each snapshot;
-//! * "Son dosyalar": recent files (name + folder; missing files greyed out
-//!   with a remove button), click opens;
 //! * a drop hint, highlighted while a file is dragged over the window;
 //! * a tablet card: input backend, the router's warning and a button to the
 //!   pen test.
 
+use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use egui::{Color32, RichText, Sense, Stroke, StrokeKind, Ui, Vec2};
+use egui::{Color32, FontId, Pos2, RichText, Sense, Stroke, StrokeKind, Ui, Vec2};
 
 use crate::app::{Action, AppState};
 use crate::autosave::RecoveryEntry;
@@ -49,6 +50,26 @@ fn ago(saved_at: u64) -> String {
         3600..86400 => trf("{} sa önce", &[&(s / 3600)]),
         _ => trf("{} gün önce", &[&(s / 86400)]),
     }
+}
+
+/// What one recent-file row shows.
+struct RecentEntry {
+    name: String,
+    folder: String,
+    exists: bool,
+    modified_ago: Option<String>,
+}
+
+fn recent_entry(path: &Path) -> RecentEntry {
+    let name = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "?".into());
+    let folder = path.parent().map(|d| d.display().to_string()).unwrap_or_default();
+    let modified_ago = path
+        .metadata()
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+        .map(|d| ago(d.as_secs()));
+    RecentEntry { name, folder, exists: path.exists(), modified_ago }
 }
 
 pub fn show(ui: &mut Ui, state: &mut AppState) {
@@ -97,9 +118,6 @@ pub fn show(ui: &mut Ui, state: &mut AppState) {
                 }
             });
 
-            ui.add_space(18.0);
-            template_cards(ui, state);
-
             if !recoveries.is_empty() {
                 ui.add_space(18.0);
                 card(ui, |ui| {
@@ -127,35 +145,29 @@ pub fn show(ui: &mut Ui, state: &mut AppState) {
             if !state.settings.recent_files.is_empty() {
                 ui.add_space(18.0);
                 card(ui, |ui| {
-                    ui.strong(tr("Son dosyalar"));
+                    theme::section_header(ui, icons::HISTORY, tr("Son dosyalar"));
+                    ui.add_space(6.0);
+                    let mut open = None;
                     let mut remove = None;
-                    for path in state.settings.recent_files.clone() {
-                        let name = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "?".into());
-                        let folder = path.parent().map(|d| d.display().to_string()).unwrap_or_default();
-                        let exists = path.exists();
-                        ui.horizontal(|ui| {
-                            ui.label(icons::rich(icons::PDF, 16.0).color(p.text_weak));
-                            let link = ui.add_enabled(exists, egui::Link::new(name));
-                            if link.on_hover_text(path.display().to_string()).clicked() {
-                                state.push(Action::Open(path.clone()));
-                            }
-                            ui.label(RichText::new(folder).small().color(p.text_weak));
-                            if !exists {
-                                ui.label(RichText::new(tr("bulunamadı")).small().color(p.warning));
-                            }
-                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                if ui.small_button("×").on_hover_text(tr("Listeden kaldır")).clicked() {
-                                    remove = Some(path.clone());
-                                }
-                            });
-                        });
+                    for (i, path) in state.settings.recent_files.clone().iter().enumerate() {
+                        match recent_row(ui, &p, path, &recent_entry(path), i) {
+                            Some(RecentRowClick::Open) => open = Some(path.clone()),
+                            Some(RecentRowClick::Remove) => remove = Some(path.clone()),
+                            None => {}
+                        }
                     }
                     if let Some(path) = remove {
                         state.settings.recent_files.retain(|p| *p != path);
                         state.settings_changed();
                     }
+                    if let Some(path) = open {
+                        state.push(Action::Open(path));
+                    }
                 });
             }
+
+            ui.add_space(18.0);
+            template_cards(ui, state);
 
             ui.add_space(18.0);
             let hovering_file = ui.input(|i| !i.raw.hovered_files.is_empty());
@@ -194,6 +206,70 @@ fn card(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
             ui.set_width(ui.available_width());
             ui.with_layout(egui::Layout::top_down(egui::Align::Min), add);
         });
+}
+
+/// Row height: above the 32 px pen target so a tap on the name, the folder
+/// line or the gaps around the icon all open the file.
+const RECENT_ROW_HEIGHT: f32 = 44.0;
+const RECENT_REMOVE_SIZE: f32 = 32.0;
+
+enum RecentRowClick {
+    Open,
+    Remove,
+}
+
+/// One recent PDF: PDF icon, name, folder and modified time. Hovering fills
+/// the row with `panel_alt` (the palette's own hover surface) and tints the
+/// icon with the one accent color, like the tab strip. A missing file stays
+/// unclickable and says so in the warning color.
+fn recent_row(ui: &mut Ui, p: &theme::Palette, path: &Path, entry: &RecentEntry, index: usize) -> Option<RecentRowClick> {
+    let (rect, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), RECENT_ROW_HEIGHT), Sense::click());
+    let painter = ui.painter_at(rect.expand(1.0));
+    let hovered = resp.hovered() && entry.exists;
+    if hovered {
+        painter.rect_filled(rect, 6.0, p.panel_alt);
+    }
+    let icon_color = if hovered { p.accent } else { p.text_weak };
+    painter.text(Pos2::new(rect.left() + 12.0, rect.center().y), egui::Align2::LEFT_CENTER, icons::PDF, icons::font(18.0), icon_color);
+
+    let close_rect = egui::Rect::from_center_size(Pos2::new(rect.right() - 20.0, rect.center().y), Vec2::splat(RECENT_REMOVE_SIZE));
+    let close_resp = ui.interact(close_rect, ui.scope_id().with(("recent-remove", index)), Sense::click());
+    if close_resp.hovered() {
+        painter.rect_filled(close_rect, 6.0, p.accent_soft);
+    }
+    let close_color = if close_resp.hovered() { p.danger } else { p.text_weak };
+    painter.text(close_rect.center(), egui::Align2::CENTER_CENTER, icons::CLOSE_SMALL, icons::font(16.0), close_color);
+    let close_resp = close_resp.on_hover_text(tr("Listeden kaldır"));
+
+    let text_x = rect.left() + 40.0;
+    let room = (close_rect.left() - 8.0 - text_x).max(10.0);
+    let name_color = if entry.exists { p.text } else { p.text_weak };
+    paint_truncated(ui, &painter, Pos2::new(text_x, rect.center().y - 10.0), &entry.name, FontId::proportional(14.0), name_color, room);
+    let (sub, sub_color) = match (&entry.modified_ago, entry.exists) {
+        (Some(when), true) if entry.folder.is_empty() => (when.clone(), p.text_weak),
+        (Some(when), true) => (format!("{} • {when}", entry.folder), p.text_weak),
+        _ if !entry.exists => (tr("bulunamadı").to_string(), p.warning),
+        _ => (entry.folder.clone(), p.text_weak),
+    };
+    paint_truncated(ui, &painter, Pos2::new(text_x, rect.center().y + 11.0), &sub, FontId::proportional(11.5), sub_color, room);
+
+    let resp = if entry.exists { resp.on_hover_cursor(egui::CursorIcon::PointingHand) } else { resp };
+    let resp = resp.on_hover_text(path.display().to_string());
+    if close_resp.clicked() {
+        Some(RecentRowClick::Remove)
+    } else if resp.clicked() && entry.exists {
+        Some(RecentRowClick::Open)
+    } else {
+        None
+    }
+}
+
+/// Draw `text` at `pos` (vertically centred there), cut with "…" past `room`.
+fn paint_truncated(ui: &mut Ui, painter: &egui::Painter, pos: Pos2, text: &str, font: FontId, color: Color32, room: f32) {
+    let mut job = egui::text::LayoutJob::single_section(text.to_owned(), egui::TextFormat::simple(font, color));
+    job.wrap = egui::text::TextWrapping::truncate_at_width(room);
+    let galley = ui.fonts_mut(|f| f.layout_job(job));
+    painter.galley(Pos2::new(pos.x, pos.y - galley.size().y * 0.5), galley, color);
 }
 
 fn template_cards(ui: &mut Ui, state: &mut AppState) {
@@ -238,4 +314,32 @@ fn template_cards(ui: &mut Ui, state: &mut AppState) {
             state.settings_changed();
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn recent_entry_describes_existing_and_missing_files() {
+        let dir = std::env::temp_dir().join(format!("inkboard-welcome-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("Ders Notları.pdf");
+        std::fs::write(&path, b"%PDF-").unwrap();
+
+        let entry = recent_entry(&path);
+        assert_eq!(entry.name, "Ders Notları.pdf");
+        assert_eq!(entry.folder, dir.display().to_string());
+        assert!(entry.exists);
+        let ago = entry.modified_ago.expect("a fresh file was modified just now");
+        assert!(ago == tr("az önce") || ago == "just now", "{ago}");
+
+        let missing = recent_entry(&dir.join("yok.pdf"));
+        assert_eq!(missing.name, "yok.pdf");
+        assert!(!missing.exists);
+        assert!(missing.modified_ago.is_none());
+
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_dir(&dir);
+    }
 }
